@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Home, Leaf, Trophy, LogOut, User as UserIcon, Menu } from "lucide-react";
+import { Home, Leaf, Trophy, LogOut, ShieldCheck, Menu } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -10,6 +10,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarTrigger,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,18 @@ export function AppSidebar(): JSX.Element {
               </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {user?.role === 'admin' && (
+            <>
+              <SidebarSeparator />
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <NavLink to="/app/admin/verify" className={({ isActive }) => isActive ? "bg-accent text-accent-foreground" : ""}>
+                    <ShieldCheck /> <span>Admin Verification</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </>
+          )}
         </SidebarMenu>
         <div className="mt-auto">
           {user && (
@@ -70,9 +83,9 @@ export function AppSidebar(): JSX.Element {
                   <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${user.name}`} />
                   <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1">
-                  <p className="font-semibold text-sm">{user.name}</p>
-                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                <div className="flex-1 overflow-hidden">
+                  <p className="font-semibold text-sm truncate">{user.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                 </div>
               </div>
             </div>

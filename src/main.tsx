@@ -19,6 +19,7 @@ import { SignupPage } from '@/pages/SignupPage';
 import DashboardPage from '@/pages/app/DashboardPage';
 import DeedsPage from '@/pages/app/DeedsPage';
 import LeaderboardPage from '@/pages/app/LeaderboardPage';
+import AdminVerificationPage from '@/pages/app/admin/VerificationPage';
 const router = createBrowserRouter([
   {
     path: "/",
@@ -43,6 +44,7 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <DashboardPage /> },
       { path: "deeds", element: <DeedsPage /> },
       { path: "leaderboard", element: <LeaderboardPage /> },
+      { path: "admin/verify", element: <AdminVerificationPage /> },
     ],
   },
 ]);

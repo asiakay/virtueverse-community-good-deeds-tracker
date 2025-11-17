@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Env } from './core-utils';
 import { UserEntity, DeedEntity, DeedCatalogEntity } from "./entities";
 import { ok, bad, notFound, isStr } from './core-utils';
-import type { User, Deed } from "@shared/types";
+import type { User, Deed, DeedCatalogItem } from "@shared/types";
 export function userRoutes(app: Hono<{ Bindings: Env }>) {
   // Ensure seed data on first load
   app.use('*', async (c, next) => {
@@ -17,9 +17,9 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
   app.post('/api/auth/login', async (c) => {
     const { email, password } = await c.req.json<{ email?: string; password?: string }>();
     if (!isStr(email) || !isStr(password)) return bad(c, 'Email and password required');
-    const user = new UserEntity(c.env, email);
-    if (!(await user.exists())) return notFound(c, 'Invalid credentials');
-    const state = await user.getState();
+    const userEntity = new UserEntity(c.env, email);
+    if (!(await userEntity.exists())) return notFound(c, 'Invalid credentials');
+    const state = await userEntity.getState();
     if (state.password !== password) return bad(c, 'Invalid credentials');
     const { password: _, ...userResponse } = state;
     return ok(c, userResponse);
@@ -27,8 +27,8 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
   app.post('/api/auth/signup', async (c) => {
     const { name, email, password } = await c.req.json<{ name?: string; email?: string; password?: string }>();
     if (!isStr(name) || !isStr(email) || !isStr(password)) return bad(c, 'Name, email, and password required');
-    const user = new UserEntity(c.env, email);
-    if (await user.exists()) return bad(c, 'User with this email already exists');
+    const userEntity = new UserEntity(c.env, email);
+    if (await userEntity.exists()) return bad(c, 'User with this email already exists');
     const newUser: User = { id: crypto.randomUUID(), name, email, password, role: 'user', credits: 0 };
     await UserEntity.create(c.env, newUser);
     const { password: _, ...userResponse } = newUser;
@@ -37,9 +37,9 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
   // PROFILE
   app.get('/api/profile/:email', async (c) => {
     const email = c.req.param('email');
-    const user = new UserEntity(c.env, email);
-    if (!(await user.exists())) return notFound(c, 'User not found');
-    const state = await user.getState();
+    const userEntity = new UserEntity(c.env, email);
+    if (!(await userEntity.exists())) return notFound(c, 'User not found');
+    const state = await userEntity.getState();
     const { password: _, ...userResponse } = state;
     return ok(c, userResponse);
   });
@@ -82,5 +82,40 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
       .slice(0, 10)
       .map(({ id, name, credits }) => ({ id, name, credits }));
     return ok(c, leaderboard);
+  });
+  // ADMIN ROUTES
+  app.get('/api/admin/deeds/pending', async (c) => {
+    const { items: allDeeds } = await DeedEntity.list(c.env);
+    const { items: allUsers } = await UserEntity.list(c.env);
+    const usersById = new Map(allUsers.map(u => [u.id, u]));
+    const pendingDeeds = allDeeds
+      .filter(d => d.status === 'pending')
+      .map(d => ({ ...d, userName: usersById.get(d.userId)?.name ?? 'Unknown User' }))
+      .sort((a, b) => a.createdAt - b.createdAt);
+    return ok(c, pendingDeeds);
+  });
+  app.post('/api/admin/deeds/verify', async (c) => {
+    const { deedId, status } = await c.req.json<{ deedId?: string; status?: 'verified' | 'rejected' }>();
+    if (!isStr(deedId) || !isStr(status)) return bad(c, 'Deed ID and status are required');
+    if (status !== 'verified' && status !== 'rejected') return bad(c, 'Invalid status');
+    const deedEntity = new DeedEntity(c.env, deedId);
+    if (!(await deedEntity.exists())) return notFound(c, 'Deed not found');
+    const deed = await deedEntity.getState();
+    if (deed.status !== 'pending') return bad(c, 'Deed is not pending verification');
+    if (status === 'verified') {
+      const { items: catalogItems } = await DeedCatalogEntity.list(c.env);
+      const catalogItem = catalogItems.find(item => item.title === deed.deedType);
+      const creditsToAward = catalogItem?.creditValue ?? 1;
+      await deedEntity.patch({ status: 'verified', creditsAwarded: creditsToAward, verifiedAt: Date.now() });
+      const { items: allUsers } = await UserEntity.list(c.env);
+      const userToUpdate = allUsers.find(u => u.id === deed.userId);
+      if (userToUpdate) {
+        const userEntity = new UserEntity(c.env, userToUpdate.email);
+        await userEntity.mutate(u => ({ ...u, credits: u.credits + creditsToAward }));
+      }
+    } else { // rejected
+      await deedEntity.patch({ status: 'rejected' });
+    }
+    return ok(c, { message: `Deed successfully ${status}.` });
   });
 }

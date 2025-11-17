@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -10,6 +11,22 @@ interface LeaderboardEntry {
   name: string;
   credits: number;
 }
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+    },
+  },
+};
+const itemVariants = {
+  hidden: { opacity: 0, x: -20 },
+  visible: {
+    opacity: 1,
+    x: 0,
+  },
+};
 export default function LeaderboardPage() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -54,9 +71,9 @@ export default function LeaderboardPage() {
                   <TableHead className="text-right">Virtue Points</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <motion.tbody variants={containerVariants} initial="hidden" animate="visible">
                 {leaderboard.map((user, index) => (
-                  <TableRow key={user.id}>
+                  <motion.tr key={user.id} variants={itemVariants} className="hover:bg-muted/50">
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         <Trophy className={`w-5 h-5 ${getTrophyColor(index)}`} />
@@ -73,9 +90,9 @@ export default function LeaderboardPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right font-bold text-lg">{user.credits}</TableCell>
-                  </TableRow>
+                  </motion.tr>
                 ))}
-              </TableBody>
+              </motion.tbody>
             </Table>
           )}
         </CardContent>

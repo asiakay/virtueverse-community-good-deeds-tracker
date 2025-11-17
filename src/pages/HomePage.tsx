@@ -1,8 +1,28 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Leaf, Heart, Users, ShieldCheck } from 'lucide-react';
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.2,
+    },
+  },
+};
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+    },
+  },
+};
 export function HomePage() {
   return (
     <div className="min-h-screen w-full bg-gray-50 dark:bg-gray-900 text-foreground">
@@ -25,9 +45,14 @@ export function HomePage() {
       </header>
       <main>
         {/* Hero Section */}
-        <section className="py-20 md:py-32">
+        <section className="py-20 md:py-32 overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
-            <div className="text-center md:text-left animate-fade-in">
+            <motion.div
+              className="text-center md:text-left"
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+            >
               <h1 className="text-4xl md:text-6xl font-display font-bold text-gray-800 dark:text-gray-100 leading-tight">
                 Turn Good Deeds into Good Vibes.
               </h1>
@@ -39,10 +64,14 @@ export function HomePage() {
                   <Link to="/signup">Start Doing Good</Link>
                 </Button>
               </div>
-            </div>
-            <div className="animate-fade-in animate-delay-200">
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+            >
               <img src="/illustrations/hero-community.svg" alt="Illustration of diverse people working together in a community" className="w-full h-auto" />
-            </div>
+            </motion.div>
           </div>
         </section>
         {/* Features Section */}
@@ -52,12 +81,18 @@ export function HomePage() {
               <h2 className="text-3xl md:text-4xl font-display font-bold">How It Works</h2>
               <p className="mt-4 text-lg text-muted-foreground">A simple, joyful way to build a better community.</p>
             </div>
-            <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              <FeatureCard icon={<Heart className="text-amber-500" />} title="Log Your Deeds" description="Easily submit acts of kindness, from helping a neighbor to cleaning a park." />
-              <FeatureCard icon={<ShieldCheck className="text-amber-500" />} title="Get Verified" description="Our community admins review submissions to ensure every good deed is recognized." />
-              <FeatureCard icon={<Leaf className="text-amber-500" />} title="Earn Virtue Points" description="Collect points for each verified deed and watch your positive impact grow." />
-              <FeatureCard icon={<Users className="text-amber-500" />} title="Climb the Leaderboard" description="Celebrate collective effort and inspire others on the community leaderboard." />
-            </div>
+            <motion.div
+              className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
+              variants={containerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+            >
+              <FeatureCard icon={<Heart />} title="Log Your Deeds" description="Easily submit acts of kindness, from helping a neighbor to cleaning a park." />
+              <FeatureCard icon={<ShieldCheck />} title="Get Verified" description="Our community admins review submissions to ensure every good deed is recognized." />
+              <FeatureCard icon={<Leaf />} title="Earn Virtue Points" description="Collect points for each verified deed and watch your positive impact grow." />
+              <FeatureCard icon={<Users />} title="Climb the Leaderboard" description="Celebrate collective effort and inspire others on the community leaderboard." />
+            </motion.div>
           </div>
         </section>
       </main>
@@ -69,12 +104,12 @@ export function HomePage() {
     </div>
   );
 }
-const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
-  <div className="text-center p-6 bg-background rounded-lg shadow-sm hover:shadow-lg transition-shadow">
+const FeatureCard = ({ icon, title, description }: { icon: React.ReactElement, title: string, description: string }) => (
+  <motion.div variants={itemVariants} className="text-center p-6 bg-background rounded-lg shadow-sm hover:shadow-lg transition-shadow">
     <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-100 dark:bg-amber-900/50 rounded-full mb-4">
-      {React.cloneElement(icon as React.ReactElement, { className: "w-8 h-8 text-amber-500" })}
+      {React.cloneElement(icon, { className: "w-8 h-8 text-amber-500" })}
     </div>
     <h3 className="text-xl font-bold mb-2">{title}</h3>
     <p className="text-muted-foreground">{description}</p>
-  </div>
+  </motion.div>
 );

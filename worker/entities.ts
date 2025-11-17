@@ -11,7 +11,7 @@ export class UserEntity extends IndexedEntity<User> {
   static readonly indexName = "users";
   static readonly initialState: User = { id: "", name: "", email: "", role: 'user', credits: 0 };
   static seedData = MOCK_USERS;
-  static keyOf = (u: User) => u.email;
+  static keyOf = (u: { email: string }) => u.email;
 }
 // DEED CATALOG ENTITY
 const SEED_DEED_CATALOG: DeedCatalogItem[] = [

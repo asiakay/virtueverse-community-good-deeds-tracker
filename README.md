@@ -1,6 +1,6 @@
 # VirtueVerse: Community Good Deeds Tracker
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/asiakay/virtueverse-community-good-deeds-tracker)
 
 VirtueVerse is a beautifully designed, whimsical web application that encourages and tracks acts of kindness within a community. It provides a platform for users to document good deeds, get them verified, and celebrate their positive impact on a shared leaderboard.
 
@@ -80,7 +80,7 @@ This project is configured for seamless deployment to Cloudflare Pages.
 
 Alternatively, deploy directly with one click:
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/asiakay/virtueverse-community-good-deeds-tracker)
 
 ## 📂 Project Structure
 

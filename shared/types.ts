@@ -3,22 +3,33 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
 }
-
-// Minimal real-world chat example types (shared by frontend and worker)
 export interface User {
   id: string;
   name: string;
+  email: string;
+  password?: string; // Only for backend mock auth
+  role: 'user' | 'admin';
+  credits: number;
 }
-
-export interface Chat {
+export type DeedStatus = 'pending' | 'verified' | 'rejected';
+export interface Deed {
+  id: string;
+  userId: string;
+  userName?: string; // Joined in queries
+  deedType: string; // Title of the deed from catalog
+  description: string;
+  proofUrl: string;
+  status: DeedStatus;
+  creditsAwarded: number;
+  createdAt: number; // epoch millis
+  verifiedAt?: number; // epoch millis
+  verifiedBy?: string; // admin user id
+}
+export interface DeedCatalogItem {
   id: string;
   title: string;
-}
-
-export interface ChatMessage {
-  id: string;
-  chatId: string;
-  userId: string;
-  text: string;
-  ts: number; // epoch millis
+  description: string;
+  category: string;
+  creditValue: number;
+  illustrationUrl: string;
 }

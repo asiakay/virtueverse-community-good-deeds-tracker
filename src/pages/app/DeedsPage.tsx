@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -12,23 +11,6 @@ import { api } from '@/lib/api-client';
 import type { DeedCatalogItem, Deed } from '@shared/types';
 import { toast } from 'sonner';
 import { PlusCircle } from 'lucide-react';
-const MotionCard = motion(Card);
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-  },
-};
 export default function DeedsPage() {
   const [catalog, setCatalog] = useState<DeedCatalogItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -78,20 +60,9 @@ export default function DeedsPage() {
           {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-64 w-full" />)}
         </div>
       ) : (
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {catalog.map(deed => (
-            <MotionCard
-              key={deed.id}
-              variants={itemVariants}
-              className="flex flex-col"
-              whileHover={{ y: -5, boxShadow: "0 8px 20px rgba(0,0,0,0.1)" }}
-              transition={{ type: 'spring', stiffness: 300 }}
-            >
+            <Card key={deed.id} className="flex flex-col hover:shadow-lg hover:-translate-y-1 transition-all">
               <CardHeader>
                 <img src={deed.illustrationUrl} alt="" className="w-full h-32 object-contain mb-4" />
                 <CardTitle>{deed.title}</CardTitle>
@@ -107,9 +78,9 @@ export default function DeedsPage() {
                   <PlusCircle className="mr-2 h-4 w-4" /> I did this!
                 </Button>
               </CardFooter>
-            </MotionCard>
+            </Card>
           ))}
-        </motion.div>
+        </div>
       )}
       <Dialog open={!!selectedDeed} onOpenChange={() => setSelectedDeed(null)}>
         <DialogContent>
